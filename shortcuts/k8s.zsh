@@ -6,6 +6,16 @@ export K_NS="namespace"
 export K_CMD="bash"
 export K_CTX="minikube"
 
+# 0. Get / Set active kube context
+alias kgctx='kubectl config get-contexts'
+ksctx() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: ksctx <context-name>"
+        return 1
+    fi
+    kubectl config use-context "$1"
+}
+
 _k8s_parse_args() {
     # Sets ns, ctx, cmd in caller's scope via nameref or fallback
     # Usage: call before using $ns $ctx $cmd in each function

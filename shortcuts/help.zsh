@@ -20,6 +20,11 @@ khelp() {
 
     # ── Kubernetes core commands ──────────────────────────────────────
     echo ""
+    echo "${CYAN}${BOLD}Kubernetes — Context${RESET}"
+    echo "  ${GREEN}kgctx${RESET}                            List all available kube contexts"
+    echo "  ${GREEN}ksctx${RESET}   ${DIM}<context-name>${RESET}           Switch active kube context"
+
+    echo ""
     echo "${CYAN}${BOLD}Kubernetes — Core Commands${RESET}"
     echo "  ${DIM}All accept ${RESET}${YELLOW}[-n <namespace>] [-c <context>]${RESET}${DIM} to override defaults${RESET}"
     echo "  ${DIM}Defaults:  namespace=${RESET}${YELLOW}${K_NS}${RESET}  ${DIM}context=${RESET}${YELLOW}${K_CTX}${RESET}  ${DIM}cmd=${RESET}${YELLOW}${K_CMD}${RESET}"
