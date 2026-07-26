@@ -21,7 +21,9 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
   - `K_NS` — default namespace (`namespace`)
   - `K_CTX` — default context (`minikube`)
   - `K_CMD` — default exec command (`bash`)
-- All k8s functions accept `[-n <namespace>] [-c <context>]` to override defaults.
+  - `K_DEVOPS_REPO` — devops repo path (`~/development/projects/b-sharpe/devops-applications`)
+- All k8s functions accept `[-n <namespace>] [-c <context>]` to override defaults, except `kapply` which is minikube-only and takes a kustomize project name.
+- `kexec` runs everything after `--` non-interactively in the pod (e.g. `kexec-pitaya -- curl -s localhost:8080/actuator/health`).
 
 ## Known Namespaces / Services
 
@@ -30,11 +32,10 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 | cactus     | cactus-local                 |
 | securev2   | securev2-local               |
 | pitaya     | pitaya-local                 |
-| keycloak   | keycloak-local               |
+| keycloak   | keycloak                     |
 | beeeye     | beeeye-local                 |
 | system     | kube-system                  |
-| pft        | payment-flow-tracker-local (klogs/kexec/kdelete/kall/kpods) |
-| pft        | payment-flow-tracker-flow (kport-pft — different namespace!) |
+| pft        | payment-flow-tracker-local   |
 
 ## Adding New Shortcuts
 
@@ -48,13 +49,15 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 |-----------|--------------------------------------------------|
 | `khelp`   | Print all custom aliases and functions (this!)   |
 | `sail`    | Laravel Sail shortcut (local or vendor/bin)      |
-| `kapply`  | Apply kustomization in current directory         |
+| `kapply`  | Apply `kustomize/<project>/overlays/local` from the devops repo (works from anywhere; `kapply-securev2` → `secure`, `kapply-pft` → `payment-flow-tracker`) |
 | `kall`    | Get all resources in a namespace                 |
 | `kpods`   | List pods in a namespace                         |
 | `klogs`   | Stream logs of the first pod                     |
 | `kexec`   | Exec into the first pod                          |
-| `kdelete` | Delete the first pod                             |
+| `kdelpod` | Delete the first pod                             |
+| `kdescribe` | Describe the first pod                         |
 | `kport`   | Port-forward a service (`<svc> <local:remote>`)  |
+| `kdeldeploy` | Delete `deployment.apps/<deployment>` (app services only, not Keycloak; `kdeldeploy-cactus`, `kdeldeploy-securev2`, `kdeldeploy-pitaya`, `kdeldeploy-beeeye`, `kdeldeploy-pft`) |
 | `kport-cactus`   | Forward db-cactus → localhost:5556        |
 | `kport-keycloak` | Forward db-keycloak → localhost:5555      |
 | `kport-pft`      | Forward db-payment-flow-tracker → localhost:5557 |
