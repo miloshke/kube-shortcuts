@@ -49,6 +49,7 @@ khelp() {
     echo "  ${GREEN}kapply-keycloak${RESET}                               ${DIM}→ kapply keycloak${RESET}"
     echo "  ${GREEN}kapply-beeeye${RESET}                                 ${DIM}→ kapply beeeye${RESET}"
     echo "  ${GREEN}kapply-pft${RESET}                                    ${DIM}→ kapply payment-flow-tracker${RESET}"
+    echo "  ${GREEN}kapply-um${RESET}                                     ${DIM}→ kapply user-management${RESET}"
 
     # ── Namespace-scoped shortcuts ───────────────────────────────────
     echo ""
@@ -64,14 +65,15 @@ khelp() {
     echo "    ${YELLOW}beeeye${RESET}     ${DIM}beeeye-local${RESET}"
     echo "    ${YELLOW}system${RESET}     ${DIM}kube-system${RESET}"
     echo "    ${YELLOW}pft${RESET}        ${DIM}payment-flow-tracker-local${RESET}"
+    echo "    ${YELLOW}um${RESET}         ${DIM}user-management-local${RESET}"
 
     echo ""
-    echo "  ${DIM}klogs${RESET}      klogs-cactus  klogs-securev2  klogs-pitaya  klogs-keycloak  klogs-beeeye  klogs-system  klogs-pft"
-    echo "  ${DIM}kexec${RESET}      kexec-cactus  kexec-securev2  kexec-pitaya  kexec-keycloak  kexec-beeeye  kexec-system  kexec-pft   ${DIM}[--cmd <cmd>] [-- <command> ...]${RESET}"
-    echo "  ${DIM}kdelpod${RESET}    kdelpod-cactus  kdelpod-securev2  kdelpod-pitaya  kdelpod-keycloak  kdelpod-beeeye  kdelpod-system  kdelpod-pft"
-    echo "  ${DIM}kdescribe${RESET}  kdescribe-cactus  kdescribe-securev2  kdescribe-pitaya  kdescribe-keycloak  kdescribe-beeeye  kdescribe-system  kdescribe-pft"
-    echo "  ${DIM}kall${RESET}       kall-cactus  kall-securev2  kall-pitaya  kall-keycloak  kall-beeeye  kall-system  kall-pft"
-    echo "  ${DIM}kpods${RESET}      kpods-cactus  kpods-securev2  kpods-pitaya  kpods-keycloak  kpods-beeeye  kpods-system  kpods-pft"
+    echo "  ${DIM}klogs${RESET}      klogs-cactus  klogs-securev2  klogs-pitaya  klogs-keycloak  klogs-beeeye  klogs-system  klogs-pft  klogs-um"
+    echo "  ${DIM}kexec${RESET}      kexec-cactus  kexec-securev2  kexec-pitaya  kexec-keycloak  kexec-beeeye  kexec-system  kexec-pft  kexec-um   ${DIM}[--cmd <cmd>] [-- <command> ...]${RESET}"
+    echo "  ${DIM}kdelpod${RESET}    kdelpod-cactus  kdelpod-securev2  kdelpod-pitaya  kdelpod-keycloak  kdelpod-beeeye  kdelpod-system  kdelpod-pft  kdelpod-um"
+    echo "  ${DIM}kdescribe${RESET}  kdescribe-cactus  kdescribe-securev2  kdescribe-pitaya  kdescribe-keycloak  kdescribe-beeeye  kdescribe-system  kdescribe-pft  kdescribe-um"
+    echo "  ${DIM}kall${RESET}       kall-cactus  kall-securev2  kall-pitaya  kall-keycloak  kall-beeeye  kall-system  kall-pft  kall-um"
+    echo "  ${DIM}kpods${RESET}      kpods-cactus  kpods-securev2  kpods-pitaya  kpods-keycloak  kpods-beeeye  kpods-system  kpods-pft  kpods-um"
 
     echo ""
     echo "  ${DIM}Example:${RESET}  ${YELLOW}klogs-cactus${RESET}  ${DIM}→ stream logs from cactus-local namespace${RESET}"
@@ -87,6 +89,7 @@ khelp() {
     printf "  ${YELLOW}%-16s${RESET}  %-12s  ${DIM}%-28s  %s${RESET}\n" "kport-cactus"   "5556 → 5432" "cactus-local"               "service/db-cactus"
     printf "  ${YELLOW}%-16s${RESET}  %-12s  ${DIM}%-28s  %s${RESET}\n" "kport-keycloak" "5555 → 5432" "keycloak"                   "service/db-keycloak"
     printf "  ${YELLOW}%-16s${RESET}  %-12s  ${DIM}%-28s  %s${RESET}\n" "kport-pft"      "5557 → 5432" "payment-flow-tracker-local" "service/db-payment-flow-tracker"
+    printf "  ${YELLOW}%-16s${RESET}  %-12s  ${DIM}%-28s  %s${RESET}\n" "kport-um"       "5558 → 5432" "user-management-local"      "service/db-user-management"
 
     # ── Deployment-delete shortcuts ───────────────────────────────────
     echo ""
@@ -96,6 +99,7 @@ khelp() {
     echo "  ${GREEN}kdeldeploy-pitaya${RESET}      ${DIM}→ kubectl delete deployment.apps/pitaya in pitaya-local${RESET}"
     echo "  ${GREEN}kdeldeploy-beeeye${RESET}      ${DIM}→ kubectl delete deployment.apps/beeeye in beeeye-local${RESET}"
     echo "  ${GREEN}kdeldeploy-pft${RESET}         ${DIM}→ kubectl delete deployment.apps/payment-flow-tracker in payment-flow-tracker-local${RESET}"
+    echo "  ${GREEN}kdeldeploy-um${RESET}          ${DIM}→ kubectl delete deployment.apps/user-management in user-management-local${RESET}"
 
     echo ""
 }

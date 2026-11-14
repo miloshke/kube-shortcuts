@@ -203,6 +203,7 @@ kapply-pitaya()   { kapply pitaya }
 kapply-keycloak() { kapply keycloak }
 kapply-beeeye()   { kapply beeeye }
 kapply-pft()      { kapply payment-flow-tracker }
+kapply-um()       { kapply user-management }
 
 klogs-cactus()    { klogs    --namespace cactus-local               "$@" }
 klogs-securev2()  { klogs    --namespace securev2-local             "$@" }
@@ -211,6 +212,7 @@ klogs-keycloak()  { klogs    --namespace keycloak                   "$@" }
 klogs-beeeye()    { klogs    --namespace beeeye-local               "$@" }
 klogs-system()      { klogs    --namespace kube-system                "$@" }
 klogs-pft()       { klogs    --namespace payment-flow-tracker-local "$@" }
+klogs-um()        { klogs    --namespace user-management-local      "$@" }
 
 kexec-cactus()    { kexec    --namespace cactus-local               "$@" }
 kexec-securev2()  { kexec    --namespace securev2-local             "$@" }
@@ -219,6 +221,7 @@ kexec-keycloak()  { kexec    --namespace keycloak                   "$@" }
 kexec-beeeye()    { kexec    --namespace beeeye-local               "$@" }
 kexec-system()      { kexec    --namespace kube-system                "$@" }
 kexec-pft()       { kexec    --namespace payment-flow-tracker-local "$@" }
+kexec-um()        { kexec    --namespace user-management-local      "$@" }
 
 kdelpod-cactus()   { kdelpod --namespace cactus-local               "$@" }
 kdelpod-securev2() { kdelpod --namespace securev2-local             "$@" }
@@ -227,6 +230,7 @@ kdelpod-keycloak() { kdelpod --namespace keycloak                   "$@" }
 kdelpod-beeeye()   { kdelpod --namespace beeeye-local               "$@" }
 kdelpod-system()     { kdelpod --namespace kube-system                "$@" }
 kdelpod-pft()      { kdelpod --namespace payment-flow-tracker-local "$@" }
+kdelpod-um()       { kdelpod --namespace user-management-local      "$@" }
 
 kdescribe-cactus()    { kdescribe --namespace cactus-local               "$@" }
 kdescribe-securev2()  { kdescribe --namespace securev2-local             "$@" }
@@ -235,6 +239,7 @@ kdescribe-keycloak()  { kdescribe --namespace keycloak                   "$@" }
 kdescribe-beeeye()    { kdescribe --namespace beeeye-local               "$@" }
 kdescribe-system()      { kdescribe --namespace kube-system                "$@" }
 kdescribe-pft()       { kdescribe --namespace payment-flow-tracker-local "$@" }
+kdescribe-um()        { kdescribe --namespace user-management-local      "$@" }
 
 kall-cactus()    { kall   --namespace cactus-local               "$@" }
 kall-securev2()  { kall   --namespace securev2-local             "$@" }
@@ -243,6 +248,7 @@ kall-keycloak()  { kall   --namespace keycloak                   "$@" }
 kall-beeeye()    { kall   --namespace beeeye-local               "$@" }
 kall-system()      { kall   --namespace kube-system                "$@" }
 kall-pft()       { kall   --namespace payment-flow-tracker-local "$@" }
+kall-um()        { kall   --namespace user-management-local      "$@" }
 
 kpods-cactus()    { kpods --namespace cactus-local               "$@" }
 kpods-securev2()  { kpods --namespace securev2-local             "$@" }
@@ -251,6 +257,7 @@ kpods-keycloak()  { kpods --namespace keycloak                   "$@" }
 kpods-beeeye()    { kpods --namespace beeeye-local               "$@" }
 kpods-system()      { kpods --namespace kube-system                "$@" }
 kpods-pft()       { kpods --namespace payment-flow-tracker-local "$@" }
+kpods-um()        { kpods --namespace user-management-local      "$@" }
 
 # 7. Port-Forward a Service
 # Usage: kport [-n <ns>] [-c <ctx>] <service> <local_port:remote_port>
@@ -281,6 +288,7 @@ kport() {
 kport-cactus()    { kubectl -n cactus-local                  port-forward service/db-cactus                5556:5432 "$@" }
 kport-keycloak()  { kubectl -n keycloak                      port-forward service/db-keycloak              5555:5432 "$@" }
 kport-pft()       { kubectl -n payment-flow-tracker-local    port-forward service/db-payment-flow-tracker  5557:5432 "$@" }
+kport-um()        { kubectl -n user-management-local         port-forward service/db-user-management       5558:5432 "$@" }
 
 # 8. Delete Deployment (deployment.apps/<name>) — app services only, not Keycloak
 # Usage: kdeldeploy [--namespace <ns>] [--context <ctx>] <deployment>
@@ -313,3 +321,4 @@ kdeldeploy-securev2() { kdeldeploy --namespace securev2-local             "$@" s
 kdeldeploy-pitaya()   { kdeldeploy --namespace pitaya-local               "$@" pitaya }
 kdeldeploy-beeeye()   { kdeldeploy --namespace beeeye-local               "$@" beeeye }
 kdeldeploy-pft()      { kdeldeploy --namespace payment-flow-tracker-local "$@" payment-flow-tracker }
+kdeldeploy-um()       { kdeldeploy --namespace user-management-local      "$@" user-management }

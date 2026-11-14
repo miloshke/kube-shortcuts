@@ -36,6 +36,7 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 | beeeye     | beeeye-local                 |
 | system     | kube-system                  |
 | pft        | payment-flow-tracker-local   |
+| um         | user-management-local        |
 
 ## Adding New Shortcuts
 
@@ -49,7 +50,7 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 |-----------|--------------------------------------------------|
 | `khelp`   | Print all custom aliases and functions (this!)   |
 | `sail`    | Laravel Sail shortcut (local or vendor/bin)      |
-| `kapply`  | Apply `kustomize/<project>/overlays/local` from the devops repo (works from anywhere; `kapply-securev2` → `secure`, `kapply-pft` → `payment-flow-tracker`) |
+| `kapply`  | Apply `kustomize/<project>/overlays/local` from the devops repo (works from anywhere; `kapply-securev2` → `secure`, `kapply-pft` → `payment-flow-tracker`, `kapply-um` → `user-management`) |
 | `kall`    | Get all resources in a namespace                 |
 | `kpods`   | List pods in a namespace                         |
 | `klogs`   | Stream logs of the first pod                     |
@@ -57,7 +58,8 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 | `kdelpod` | Delete the first pod                             |
 | `kdescribe` | Describe the first pod                         |
 | `kport`   | Port-forward a service (`<svc> <local:remote>`)  |
-| `kdeldeploy` | Delete `deployment.apps/<deployment>` (app services only, not Keycloak; `kdeldeploy-cactus`, `kdeldeploy-securev2`, `kdeldeploy-pitaya`, `kdeldeploy-beeeye`, `kdeldeploy-pft`) |
+| `kdeldeploy` | Delete `deployment.apps/<deployment>` (app services only, not Keycloak; `kdeldeploy-cactus`, `kdeldeploy-securev2`, `kdeldeploy-pitaya`, `kdeldeploy-beeeye`, `kdeldeploy-pft`, `kdeldeploy-um`) |
 | `kport-cactus`   | Forward db-cactus → localhost:5556        |
 | `kport-keycloak` | Forward db-keycloak → localhost:5555      |
 | `kport-pft`      | Forward db-payment-flow-tracker → localhost:5557 |
+| `kport-um`       | Forward db-user-management → localhost:5558      |
