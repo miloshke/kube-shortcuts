@@ -6,10 +6,11 @@ Modular zsh configuration for Kubernetes and general CLI productivity. All files
 
 ```bash
 ln -sf ~/.zsh/.zshrc ~/.zshrc
+cp shortcuts/services/example.zsh shortcuts/services/local.zsh   # then edit with your own services
 source ~/.zshrc
 ```
 
-Run `khelp` at any time to print this reference in your terminal.
+Run `khelp` at any time to print this reference, generated from your own `services/local.zsh`, in your terminal.
 
 ---
 
@@ -27,6 +28,7 @@ Run `khelp` at any time to print this reference in your terminal.
 |---------|-------|-------------|
 | `kgctx` | `kgctx` | List all available kube contexts |
 | `ksctx` | `ksctx <context>` | Switch active kube context |
+| `kns`   | `kns <service\|namespace>` | Set the default namespace (`K_NS`) for this shell session — accepts a `K_SERVICES` key or a literal namespace. No args: show the current default |
 
 ---
 
@@ -40,70 +42,91 @@ All commands accept `[-n <namespace>]` and `[-c <context>]` to override the defa
 | `K_CTX` | `minikube`  |
 | `K_CMD` | `bash`      |
 | `K_DEVOPS_REPO` | `~/development/projects/b-sharpe/devops-applications` |
+| `K_PORT_STATE_DIR` | `~/.cache/zsh-k8s-shortcuts/ports` (pidfiles/logs for `kportup`/`kportdown`) |
 
 | Command   | Usage | Description |
 |-----------|-------|-------------|
 | `kapply`  | `kapply <project>` | Apply `kustomize/<project>/overlays/local` from the devops repo — works from any directory, minikube only. Run without arguments to list available projects |
 | `kall`    | `kall [-n <ns>] [-c <ctx>]` | Get all resources in namespace |
 | `kpods`   | `kpods [-n <ns>] [-c <ctx>]` | List pods in namespace |
-| `klogs`   | `klogs [-n <ns>] [-c <ctx>]` | Stream logs of the first pod |
-| `kexec`   | `kexec [-n <ns>] [-c <ctx>] [--cmd <cmd>] [-- <command> ...]` | Exec into the first pod. Everything after `--` runs non-interactively in the pod |
-| `kdelpod` | `kdelpod [-n <ns>] [-c <ctx>]` | Delete the first pod |
-| `kdescribe` | `kdescribe [-n <ns>] [-c <ctx>]` | Describe the first pod |
-| `kport`   | `kport [-n <ns>] [-c <ctx>] <service> <local:remote>` | Port-forward a service |
+| `klogs`   | `klogs [-n <ns>] [-c <ctx>] [--pod <n>] [--match <pattern>] [--all]` | Stream logs of a pod (first by default). `--pod`/`--match` pick a non-first pod; `--all` tails every matching pod concurrently, each line prefixed with its pod name |
+| `kexec`   | `kexec [-n <ns>] [-c <ctx>] [--cmd <cmd>] [--pod <n>] [--match <pattern>] [-- <command> ...]` | Exec into a pod (first by default; `--pod`/`--match` pick another). Everything after `--` runs non-interactively in the pod |
+| `kdelpod` | `kdelpod [-n <ns>] [-c <ctx>] [--pod <n>] [--match <pattern>]` | Delete a pod (first by default; `--pod`/`--match` pick another) |
+| `kdescribe` | `kdescribe [-n <ns>] [-c <ctx>] [--pod <n>] [--match <pattern>]` | Describe a pod (first by default; `--pod`/`--match` pick another) |
+| `kport`   | `kport [-n <ns>] [-c <ctx>] <service> <local:remote>` | Port-forward a service (blocks the terminal) |
+| `kportup` / `kportdown` | `kportup [service]` / `kportdown [service]` | Start/stop managed background port-forwards from `K_KPORT` (no args: all configured). PIDs and logs are tracked under `$K_PORT_STATE_DIR` |
+| `kportstatus` | `kportstatus` | Show which managed port-forwards are currently running |
 | `kdeldeploy` | `kdeldeploy [-n <ns>] [-c <ctx>] <deployment>` | Delete `deployment.apps/<deployment>` |
 
 ```bash
-kexec-pitaya -- curl -s localhost:8080/actuator/env/spring.cloud.aws.s3.endpoint
+kexec-widgets -- curl -s localhost:8080/actuator/env/spring.cloud.aws.s3.endpoint
+kexec-widgets --match canary -- curl -s localhost:8080/health   # exec into the pod matching "canary"
+klogs-widgets --all                                              # tail every widgets pod at once
+kportup && kportstatus                                           # start all configured DB forwards in the background
 ```
+
+---
+
+## Adding a service
+
+Services aren't hardcoded in this repo — they live in `shortcuts/services/local.zsh`, which is gitignored so your real project/namespace names never get committed. `shortcuts/services/example.zsh` documents the schema and is used as a fallback (with demo services) if you haven't created your own file yet.
+
+```zsh
+# shortcuts/services/local.zsh
+typeset -gA K_SERVICES=(
+  widgets   widgets-local
+)
+
+# Optional overrides — see services/example.zsh for the full schema:
+# K_KAPPLY_PROJECT (kustomize project name, if different from the key)
+# K_KAPPLY_SKIP / K_DEPLOY_SKIP (service keys to exclude from kapply-/kdeldeploy-)
+# K_DEPLOY_NAME (deployment.apps/<name> override)
+# K_KPORT (DB port-forward: "localPort:remoteServiceName")
+```
+
+Add a row to `K_SERVICES` and every shortcut below is generated automatically — no code changes needed.
 
 ---
 
 ## Kubernetes — Namespace Shortcuts
 
-Pattern: `<cmd>-<service>` runs the command pre-scoped to that service's namespace.
+Pattern: `<cmd>-<service>` runs the command pre-scoped to that service's namespace, for every service defined in `K_SERVICES`.
 
-| Service    | Namespace                        |
-|------------|----------------------------------|
-| `cactus`   | `cactus-local`                   |
-| `securev2` | `securev2-local`                 |
-| `pitaya`   | `pitaya-local`                   |
-| `keycloak` | `keycloak`                       |
-| `beeeye`   | `beeeye-local`                   |
-| `system`   | `kube-system`                    |
-| `pft`      | `payment-flow-tracker-local`     |
+Available prefixes: `klogs`, `kexec`, `kdelpod`, `kdescribe`, `kall`, `kpods`, `kapply` (unless the service is in `K_KAPPLY_SKIP`).
 
-Available prefixes: `klogs`, `kexec`, `kdelpod`, `kdescribe`, `kall`, `kpods`, `kapply` (no `kapply-system`)
-
-`kapply-<service>` maps to the kustomize project in the devops repo, which differs from the namespace for two services: `kapply-securev2` → `secure`, `kapply-pft` → `payment-flow-tracker`.
+`kapply-<service>` maps to the kustomize project in the devops repo, using `K_KAPPLY_PROJECT[<service>]` if set, otherwise the service key itself.
 
 ```bash
-klogs-cactus              # stream logs from cactus-local
-kexec-pft --cmd sh        # exec into pft pod with sh
-kall-keycloak -c staging  # all resources in keycloak on staging context
-kapply-pitaya             # kubectl apply -k kustomize/pitaya/overlays/local (from anywhere)
+klogs-widgets              # stream logs from widgets-local
+kexec-billing --cmd sh     # exec into billing pod with sh
+kall-widgets -c staging    # all resources in widgets namespace on staging context
+kapply-widgets             # kubectl apply -k kustomize/widgets/overlays/local (from anywhere)
 ```
+
+Run `khelp` to see the live list and namespace mapping for your own `services/local.zsh`.
 
 ---
 
 ## Kubernetes — Port-Forward Shortcuts
 
-Pre-configured database port-forwards.
-
-| Command          | Local port | Namespace                     | Service                       |
-|------------------|-----------|-------------------------------|-------------------------------|
-| `kport-cactus`   | `5556`    | `cactus-local`                | `service/db-cactus`           |
-| `kport-keycloak` | `5555`    | `keycloak`                    | `service/db-keycloak`         |
-| `kport-pft`      | `5557`    | `payment-flow-tracker-local`  | `service/db-payment-flow-tracker` |
-
-All forward to PostgreSQL (`5432`) on the remote side.
+`kport-<service>` is generated for every service key present in `K_KPORT` (`"localPort:remoteServiceName"`), forwarding to PostgreSQL (`5432`) on the remote side. Run `khelp` for the live table.
 
 ---
 
 ## Kubernetes — Deployment Delete Shortcuts
 
-Deletes `deployment.apps/<service>` (not just a pod). Not available for Keycloak.
+`kdeldeploy-<service>` is generated for every service not listed in `K_DEPLOY_SKIP`, deleting `deployment.apps/<name>` (service key, or `K_DEPLOY_NAME[<service>]` if overridden). Run `khelp` for the live list.
 
-```bash
-kdeldeploy-cactus    kdeldeploy-securev2    kdeldeploy-pitaya    kdeldeploy-beeeye    kdeldeploy-pft
-```
+---
+
+## Minikube
+
+| Command | Description |
+|---------|-------------|
+| `kmstart` / `kmstop` / `kmstatus` | `minikube start` / `stop` / `status` |
+| `kdash` | Open the minikube dashboard |
+| `ktunnel` | `minikube tunnel` (for `LoadBalancer` services) |
+| `kdockerenv` | Point the local `docker` CLI at minikube's daemon (`eval $(minikube docker-env)`, applied in the calling shell) |
+| `kaddon <name>` | Enable a minikube addon |
+| `kaddon-ingress` | → `kaddon ingress` |
+| `kaddonlist` | `minikube addons list` |
