@@ -14,14 +14,6 @@ Run `khelp` at any time to print this reference, generated from your own `servic
 
 ---
 
-## General
-
-| Command | Description |
-|---------|-------------|
-| `sail`  | Run Laravel Sail — uses local `./sail` if present, otherwise `vendor/bin/sail` |
-
----
-
 ## Kubernetes — Context
 
 | Command | Usage | Description |
@@ -130,6 +122,14 @@ Run `khelp` to see the live list and namespace mapping for your own `services/lo
 | `kaddon <name>` | Enable a minikube addon |
 | `kaddon-ingress` | → `kaddon ingress` |
 | `kaddonlist` | `minikube addons list` |
+
+---
+
+## General
+
+| Command | Description |
+|---------|-------------|
+| `sail`  | Run Laravel Sail — uses local `./sail` if present, otherwise `vendor/bin/sail` |
 
 ---
 

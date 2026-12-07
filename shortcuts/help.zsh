@@ -13,11 +13,6 @@ khelp() {
     echo ""
     echo "${BOLD}=== Custom Shell Commands & Aliases ===${RESET}"
 
-    # ── General ──────────────────────────────────────────────────────
-    echo ""
-    echo "${CYAN}${BOLD}General / Environment${RESET}"
-    echo "  ${GREEN}sail${RESET}                                          ${DIM}Run Laravel Sail (local ./sail or vendor/bin/sail)${RESET}"
-
     # ── Kubernetes context ──────────────────────────────────────────
     echo ""
     echo "${CYAN}${BOLD}Kubernetes — Context${RESET}"
@@ -114,6 +109,11 @@ khelp() {
     echo "  ${GREEN}kaddon${RESET} ${YELLOW}<name>${RESET}                                  ${DIM}Enable a minikube addon${RESET}"
     echo "  ${GREEN}kaddon-ingress${RESET}                                ${DIM}→ kaddon ingress${RESET}"
     echo "  ${GREEN}kaddonlist${RESET}                                    ${DIM}List available/enabled addons${RESET}"
+
+    # ── General ──────────────────────────────────────────────────────
+    echo ""
+    echo "${CYAN}${BOLD}General / Environment${RESET}"
+    echo "  ${GREEN}sail${RESET}                                          ${DIM}Run Laravel Sail (local ./sail or vendor/bin/sail)${RESET}"
 
     echo ""
     unset _khelp_svc _khelp_cmd
