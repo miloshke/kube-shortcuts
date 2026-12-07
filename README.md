@@ -130,3 +130,9 @@ Run `khelp` to see the live list and namespace mapping for your own `services/lo
 | `kaddon <name>` | Enable a minikube addon |
 | `kaddon-ingress` | → `kaddon ingress` |
 | `kaddonlist` | `minikube addons list` |
+
+---
+
+## License
+
+[MIT](LICENSE)
