@@ -12,11 +12,15 @@ export K_PORT_STATE_DIR="$HOME/.cache/zsh-k8s-shortcuts/ports"
 # back to the demo data in services/example.zsh if it isn't set up yet.
 # Lives in its own subdirectory (not shortcuts/*.zsh) so .zshrc's glob loop
 # doesn't source it a second time independently of this file.
-if [[ -f "${0:h}/services/local.zsh" ]]; then
-    source "${0:h}/services/local.zsh"
+# $0 only resolves to this file's path at this top level, not inside a
+# function body (there it's the function's own name) — so functions that
+# need it (e.g. kaddproject) use this captured copy instead of ${0:h}.
+export K_SHORTCUTS_DIR="${0:h}"
+if [[ -f "$K_SHORTCUTS_DIR/services/local.zsh" ]]; then
+    source "$K_SHORTCUTS_DIR/services/local.zsh"
 else
     echo "[zsh-shortcuts] No shortcuts/services/local.zsh found — using demo services from services/example.zsh. Copy it to services/local.zsh and edit it."
-    source "${0:h}/services/example.zsh"
+    source "$K_SHORTCUTS_DIR/services/example.zsh"
 fi
 
 # 0. Get / Set active kube context
@@ -47,6 +51,75 @@ kns() {
     fi
 }
 
+# 0c. Guided setup for a new service — appends to services/local.zsh
+# (creating it from services/example.zsh first if it doesn't exist yet)
+# and reloads the shell so every <cmd>-<service> shortcut is generated.
+# Usage: kaddproject   (interactive; no args)
+kaddproject() {
+    local services_dir="$K_SHORTCUTS_DIR/services"
+    local local_file="$services_dir/local.zsh"
+
+    if [[ ! -f "$local_file" ]]; then
+        echo "No $local_file yet — creating it from services/example.zsh"
+        cp "$services_dir/example.zsh" "$local_file"
+        source "$local_file"
+    fi
+
+    local key ns kapply_project deploy_name kport_port kport_remote answer
+    local kapply_skip=false deploy_skip=false
+
+    read -r "key?Service key (short alias, e.g. foo): "
+    if [[ -z "$key" ]]; then
+        echo "Aborted: service key is required"
+        return 1
+    fi
+    if [[ -n "${K_SERVICES[$key]}" ]]; then
+        echo "'$key' already exists (namespace: ${K_SERVICES[$key]}) — pick another key or edit $local_file directly"
+        return 1
+    fi
+
+    read -r "ns?Namespace for '$key' (e.g. ${key}-local): "
+    if [[ -z "$ns" ]]; then
+        echo "Aborted: namespace is required"
+        return 1
+    fi
+
+    read -r "kapply_project?Kustomize project name in devops repo, if different from '$key' (blank = same): "
+
+    read -r "answer?Skip '$key' from kapply-$key? [y/N]: "
+    [[ "$answer" == [yY]* ]] && kapply_skip=true
+
+    read -r "answer?Skip '$key' from kdeldeploy-$key? [y/N]: "
+    [[ "$answer" == [yY]* ]] && deploy_skip=true
+
+    read -r "deploy_name?Deployment name override, if different from '$key' (blank = same): "
+
+    read -r "answer?Add a DB port-forward (kport-$key)? [y/N]: "
+    local kport_entry=""
+    if [[ "$answer" == [yY]* ]]; then
+        read -r "kport_port?Local port (e.g. 5559): "
+        read -r "kport_remote?Remote service name (e.g. db-$key): "
+        [[ -n "$kport_port" && -n "$kport_remote" ]] && kport_entry="${kport_port}:${kport_remote}"
+    fi
+
+    {
+        echo ""
+        echo "# Added by kaddproject on $(date '+%Y-%m-%d')"
+        echo "K_SERVICES+=($key $ns)"
+        [[ -n "$kapply_project" ]] && echo "K_KAPPLY_PROJECT+=($key $kapply_project)"
+        $kapply_skip && echo "K_KAPPLY_SKIP+=($key)"
+        $deploy_skip && echo "K_DEPLOY_SKIP+=($key)"
+        [[ -n "$deploy_name" ]] && echo "K_DEPLOY_NAME+=($key $deploy_name)"
+        [[ -n "$kport_entry" ]] && echo "K_KPORT+=($key $kport_entry)"
+    } >> "$local_file"
+
+    echo ""
+    echo "Added '$key' → $ns to $local_file"
+    echo "Reloading shell config..."
+    source "$HOME/.zshrc"
+    echo "Done. Try: klogs-$key, kexec-$key, kapply-$key, etc. (run khelp to see the full list)"
+}
+
 _k8s_parse_args() {
     # Sets ns, ctx, cmd in caller's scope via nameref or fallback
     # Usage: call before using $ns $ctx $cmd in each function
@@ -64,9 +137,12 @@ _k8s_parse_args() {
 }
 
 # Picks a pod name out of <ctx>/<ns>, optionally filtered by a substring
-# match, at the given index (0 = first). Echoes the name or returns 1
-# with an error on stderr (no pods / index out of range).
-# Usage: _k8s_pick_pod <ctx> <ns> <idx> <match>
+# match. `idx` is either a numeric position (0 = first) or an exact pod
+# name — optionally prefixed with "pod/", as `kubectl get pods -o name`
+# prints it — in which case it's looked up directly instead of by position.
+# Echoes the name or returns 1 with an error on stderr (no pods / index
+# out of range / named pod not found).
+# Usage: _k8s_pick_pod <ctx> <ns> <idx|name> <match>
 _k8s_pick_pod() {
     local ctx="$1" ns="$2" idx="${3:-0}" match="$4"
     local -a pods
@@ -78,6 +154,16 @@ _k8s_pick_pod() {
 
     if (( ${#pods[@]} == 0 )); then
         echo "No pods found in namespace '$ns' (context: $ctx)${match:+ matching '$match'}" >&2
+        return 1
+    fi
+
+    if [[ ! "$idx" =~ '^[0-9]+$' ]]; then
+        local name="${idx#pod/}"
+        if (( ${pods[(I)$name]} )); then
+            echo "$name"
+            return 0
+        fi
+        echo "Pod '$name' not found in namespace '$ns' (context: $ctx)${match:+ matching '$match'}" >&2
         return 1
     fi
 
@@ -114,13 +200,14 @@ kapply() {
 }
 
 # 2. Delete First Pod
-# Usage: kdelpod [--namespace <ns>] [--context <ctx>] [--pod <n>] [--match <pattern>]
+# Usage: kdelpod [--namespace <ns>] [--context <ctx>] [--pod <n|name>] [--match <pattern>]
 kdelpod() {
     local ns="$K_NS" ctx="$K_CTX" podidx=0 podmatch=""
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --namespace|-n) ns="$2"; shift 2 ;;
             --context|-c)   ctx="$2"; shift 2 ;;
+            --pod=*)        podidx="${1#*=}"; shift ;;
             --pod)          podidx="$2"; shift 2 ;;
             --match)        podmatch="$2"; shift 2 ;;
             *) echo "Unknown argument: $1"; return 1 ;;
@@ -135,7 +222,7 @@ kdelpod() {
 }
 
 # 3. Exec Into First Pod
-# Usage: kexec [--namespace <ns>] [--context <ctx>] [--cmd <cmd>] [--pod <n>] [--match <pattern>] [-- <command> [args...]]
+# Usage: kexec [--namespace <ns>] [--context <ctx>] [--cmd <cmd>] [--pod <n|name>] [--match <pattern>] [-- <command> [args...]]
 # Without --: opens an interactive shell ($K_CMD).
 # With --: runs the given command non-interactively and prints its output, e.g.
 #   kexec-foo -- curl -s localhost:8080/actuator/env/spring.cloud.aws.s3.endpoint
@@ -148,6 +235,7 @@ kexec() {
             --namespace|-n) ns="$2"; shift 2 ;;
             --context|-c)   ctx="$2"; shift 2 ;;
             --cmd)          cmd="$2"; shift 2 ;;
+            --pod=*)        podidx="${1#*=}"; shift ;;
             --pod)          podidx="$2"; shift 2 ;;
             --match)        podmatch="$2"; shift 2 ;;
             --)             shift; run=("$@"); break ;;
@@ -168,7 +256,7 @@ kexec() {
 }
 
 # 4. Stream Logs From First Pod
-# Usage: klogs [--namespace <ns>] [--context <ctx>] [--pod <n>] [--match <pattern>] [--all]
+# Usage: klogs [--namespace <ns>] [--context <ctx>] [--pod <n|name>] [--match <pattern>] [--all]
 # --pod/--match pick a non-first pod; --all tails every matching pod at once,
 # each line prefixed with its pod name (best-effort: Ctrl-C stops all tailers
 # via the trap below, but no further process-group management is done).
@@ -178,6 +266,7 @@ klogs() {
         case "$1" in
             --namespace|-n) ns="$2"; shift 2 ;;
             --context|-c)   ctx="$2"; shift 2 ;;
+            --pod=*)        podidx="${1#*=}"; shift ;;
             --pod)          podidx="$2"; shift 2 ;;
             --match)        podmatch="$2"; shift 2 ;;
             --all)          all=true; shift ;;
@@ -215,13 +304,14 @@ klogs() {
 }
 
 # 4b. Describe First Pod
-# Usage: kdescribe [--namespace <ns>] [--context <ctx>] [--pod <n>] [--match <pattern>]
+# Usage: kdescribe [--namespace <ns>] [--context <ctx>] [--pod <n|name>] [--match <pattern>]
 kdescribe() {
     local ns="$K_NS" ctx="$K_CTX" podidx=0 podmatch=""
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --namespace|-n) ns="$2"; shift 2 ;;
             --context|-c)   ctx="$2"; shift 2 ;;
+            --pod=*)        podidx="${1#*=}"; shift ;;
             --pod)          podidx="$2"; shift 2 ;;
             --match)        podmatch="$2"; shift 2 ;;
             *) echo "Unknown argument: $1"; return 1 ;;
