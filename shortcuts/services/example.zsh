@@ -7,6 +7,10 @@
 # k8s.zsh and help.zsh generate every <cmd>-<service> shortcut from it.
 # -------------------------------------------------------------------
 
+# Optional: override the devops repo path kapply reads kustomize overlays
+# from, if it differs from k8s.zsh's default ($HOME/development/devops-applications).
+# export K_DEVOPS_REPO="$HOME/development/projects/<your-org>/devops-applications"
+
 # Required: service key -> namespace
 typeset -gA K_SERVICES=(
   widgets   widgets-local

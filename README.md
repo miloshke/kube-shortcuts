@@ -33,7 +33,7 @@ All commands accept `[-n <namespace>]` and `[-c <context>]` to override the defa
 | `K_NS`  | `namespace` |
 | `K_CTX` | `minikube`  |
 | `K_CMD` | `bash`      |
-| `K_DEVOPS_REPO` | `~/development/projects/b-sharpe/devops-applications` |
+| `K_DEVOPS_REPO` | `~/development/devops-applications` (override in `services/local.zsh`) |
 | `K_PORT_STATE_DIR` | `~/.cache/zsh-k8s-shortcuts/ports` (pidfiles/logs for `kportup`/`kportdown`) |
 
 | Command   | Usage | Description |

@@ -22,15 +22,15 @@ Modular zsh configuration for personal CLI productivity. All files in `shortcuts
 ## Conventions
 
 - **Kubernetes functions** are prefixed with `k` (e.g. `kapply`, `klogs`, `kexec`).
-- **Namespace shortcuts** follow the pattern `<cmd>-<service>` (e.g. `klogs-cactus`) and are generated at source-time from the service config, not hand-written.
+- **Namespace shortcuts** follow the pattern `<cmd>-<service>` (e.g. `klogs-foo`) and are generated at source-time from the service config, not hand-written.
 - Default k8s values are controlled by exported vars at the top of `k8s.zsh`:
   - `K_NS` — default namespace (`namespace`)
   - `K_CTX` — default context (`minikube`)
   - `K_CMD` — default exec command (`bash`)
-  - `K_DEVOPS_REPO` — devops repo path (`~/development/projects/b-sharpe/devops-applications`)
+  - `K_DEVOPS_REPO` — devops repo path (`~/development/devops-applications`, override in `services/local.zsh`)
   - `K_PORT_STATE_DIR` — pidfile/log dir for managed port-forwards (`~/.cache/zsh-k8s-shortcuts/ports`)
 - All k8s functions accept `[-n <namespace>] [-c <context>]` to override defaults, except `kapply` which is minikube-only and takes a kustomize project name.
-- `kexec` runs everything after `--` non-interactively in the pod (e.g. `kexec-pitaya -- curl -s localhost:8080/actuator/health`).
+- `kexec` runs everything after `--` non-interactively in the pod (e.g. `kexec-foo -- curl -s localhost:8080/actuator/health`).
 - `klogs`/`kexec`/`kdescribe`/`kdelpod` target the first pod by default; `--pod <n>` (index) or `--match <pattern>` (substring on pod name) pick another, via the shared `_k8s_pick_pod` helper in `k8s.zsh`. `klogs --all` tails every matching pod concurrently instead of picking one.
 - `kns <service|namespace>` sets the shell-local `K_NS` default (mirrors `ksctx`, but only affects these wrapper functions, not the actual kube context).
 - `kportup`/`kportdown`/`kportstatus` manage background `kubectl port-forward` processes for every entry in `K_KPORT`, tracked via pidfiles in `K_PORT_STATE_DIR`.

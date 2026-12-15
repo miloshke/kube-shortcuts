@@ -5,7 +5,7 @@
 export K_NS="namespace"
 export K_CMD="bash"
 export K_CTX="minikube"
-export K_DEVOPS_REPO="$HOME/development/projects/b-sharpe/devops-applications"
+export K_DEVOPS_REPO="$HOME/development/devops-applications"
 export K_PORT_STATE_DIR="$HOME/.cache/zsh-k8s-shortcuts/ports"
 
 # Service config: real data in services/local.zsh (gitignored), falling
@@ -30,7 +30,7 @@ ksctx() {
 }
 
 # 0b. Get / Set default namespace for this shell session
-# Usage: kns <service|namespace>   (e.g. kns pft → K_NS=payment-flow-tracker-local)
+# Usage: kns <service|namespace>   (e.g. kns widgets → K_NS=widgets-local)
 kns() {
     if [[ -z "$1" ]]; then
         echo "Usage: kns <service|namespace>"
@@ -91,7 +91,7 @@ _k8s_pick_pod() {
 
 # 1. Apply a project's local kustomize overlay from the devops repo
 # Works from any directory; minikube context only.
-# Usage: kapply <project>   (e.g. kapply pitaya → kustomize/pitaya/overlays/local)
+# Usage: kapply <project>   (e.g. kapply foo → kustomize/foo/overlays/local)
 kapply() {
     local project="$1"
     if [[ -z "$project" ]]; then
@@ -138,7 +138,7 @@ kdelpod() {
 # Usage: kexec [--namespace <ns>] [--context <ctx>] [--cmd <cmd>] [--pod <n>] [--match <pattern>] [-- <command> [args...]]
 # Without --: opens an interactive shell ($K_CMD).
 # With --: runs the given command non-interactively and prints its output, e.g.
-#   kexec-pitaya -- curl -s localhost:8080/actuator/env/spring.cloud.aws.s3.endpoint
+#   kexec-foo -- curl -s localhost:8080/actuator/env/spring.cloud.aws.s3.endpoint
 # --pod/--match pick a non-first pod when a service has more than one replica.
 kexec() {
     local ns="$K_NS" ctx="$K_CTX" cmd="$K_CMD" podidx=0 podmatch=""
